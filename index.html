@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Counter</title>
+
+<style>
+body{
+  margin:0;
+  background:#0f0f0f;
+  color:#00ff88;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:Arial, sans-serif;
+  flex-direction:column;
+}
+h1{font-size:32px;margin-bottom:10px;}
+#online{font-size:60px;font-weight:bold;}
+</style>
+
+</head>
+<body>
+
+<h1>🟢 Người đang online</h1>
+<div id="online">0</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, onDisconnect }
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ⚠️ Config của bạn
+const firebaseConfig = {
+  apiKey: "AIzaSyBLJPqNdK3Atwp6QPerVKGc7d4FsTQ1kZk",
+  authDomain: "locheo-b41da.firebaseapp.com",
+  databaseURL: "https://locheo-b41da-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "locheo-b41da",
+  storageBucket: "locheo-b41da.firebasestorage.app",
+  messagingSenderId: "113604068667",
+  appId: "1:113604068667:web:778d0d03b4862d97aae31e"
+};
+
+// Khởi tạo
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Node online
+const onlineRef = ref(db, "online");
+
+// Tạo ID user
+const userId = crypto.randomUUID();
+const userRef = ref(db, "online/" + userId);
+
+// Khi vào web → thêm
+set(userRef, true);
+
+// Khi rời web → tự xoá
+onDisconnect(userRef).remove();
+
+// Lắng nghe thay đổi
+onValue(onlineRef, (snapshot) => {
+  document.getElementById("online").innerText = snapshot.size;
+});
+</script>
+
+</body>
+</html>
